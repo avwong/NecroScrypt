@@ -1,0 +1,19 @@
+~~ Prueba de parametros, retornos y ocultamiento de variables ~~
+
+calavera valor <- 9 ☩
+
+ritual main⟅⟆ ✦
+    calavera valor <- 4 ☩
+    calavera resultado <- doble⟅valor⟆ ☩
+    calavera global_actual <- obtener_global⟅⟆ ☩
+
+    invocar⟅resultado, global_actual⟆ ☩
+✧
+
+ritual doble⟅calavera numero⟆ ⚯ calavera ✦
+    sacrificar numero infestar 2 ☩
+✧
+
+ritual obtener_global⟅⟆ ⚯ calavera ✦
+    sacrificar valor ☩
+✧

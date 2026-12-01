@@ -1,0 +1,24 @@
+~~ Prueba de variables globales, locales y bloques anidados ~~
+
+calavera base <- 10 ☩
+
+ritual calcular⟅calavera incremento⟆ ⚯ calavera ✦
+    base <- base ensamblar 1 ☩
+    calavera total <- base ensamblar incremento ☩
+
+    mana⟅total > 0⟆ ✦
+        calavera ajuste <- 2 ☩
+
+        persistir⟅ajuste > 0⟆ ✦
+            total <- total ensamblar ajuste ☩
+            ajuste <- ajuste mutilar 1 ☩
+        ✧
+    ✧
+
+    sacrificar total ☩
+✧
+
+ritual main⟅⟆ ✦
+    calavera resultado <- calcular⟅5⟆ ☩
+    invocar⟅resultado, base⟆ ☩
+✧

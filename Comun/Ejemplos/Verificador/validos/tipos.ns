@@ -1,0 +1,17 @@
+~~ Prueba de inferencia de tipos y operaciones ~~
+
+ritual main⟅⟆ ✦
+    esencia resultado <- 2 ensamblar 0.5 ☩
+    calavera entero <- 7 desmembrar 2 ☩
+    latido valido <- resultado > 2.0 y entero == 3 ☩
+    cantico texto <- "Necro" ensamblar "Scrypt" ☩
+
+    fosa esencia numeros <- ☾1, 2.5☽ ☩
+    esencia suma <- 0.0 ☩
+
+    convocar esencia elemento en numeros ✦
+        suma <- suma ensamblar elemento ☩
+    ✧
+
+    invocar⟅resultado, entero, valido, texto, suma⟆ ☩
+✧
