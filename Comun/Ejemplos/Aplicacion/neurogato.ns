@@ -1,0 +1,136 @@
+~~ NECROGATO ~~
+~~ Proyecto 5 - NecroScrypt ~~
+
+cantico c1 <- "1" ☩
+cantico c2 <- "2" ☩
+cantico c3 <- "3" ☩
+cantico c4 <- "4" ☩
+cantico c5 <- "5" ☩
+cantico c6 <- "6" ☩
+cantico c7 <- "7" ☩
+cantico c8 <- "8" ☩
+cantico c9 <- "9" ☩
+
+
+~~ Imprimir el tablero ~~
+
+ritual mostrar_tablero⟅⟆ ✦
+    invocar⟅""⟆ ☩
+    invocar⟅"  ", c1, "|", c2, "|", c3⟆ ☩
+    invocar⟅"  ---+---+---"⟆ ☩
+    invocar⟅"  ", c4, "|", c5, "|", c6⟆ ☩
+    invocar⟅"  ---+---+---"⟆ ☩
+    invocar⟅"  ", c7, "|", c8, "|", c9⟆ ☩
+    invocar⟅""⟆ ☩
+✧
+
+
+~~ Comprobar las ocho combinaciones ganadoras ~~
+
+ritual hay_ganador⟅cantico ficha⟆ ⚯ latido ✦
+
+    sacrificar
+        ⟅c1 == ficha y c2 == ficha y c3 == ficha⟆ o
+        ⟅c4 == ficha y c5 == ficha y c6 == ficha⟆ o
+        ⟅c7 == ficha y c8 == ficha y c9 == ficha⟆ o
+        ⟅c1 == ficha y c4 == ficha y c7 == ficha⟆ o
+        ⟅c2 == ficha y c5 == ficha y c8 == ficha⟆ o
+        ⟅c3 == ficha y c6 == ficha y c9 == ficha⟆ o
+        ⟅c1 == ficha y c5 == ficha y c9 == ficha⟆ o
+        ⟅c3 == ficha y c5 == ficha y c7 == ficha⟆ ☩
+
+✧
+
+
+~~ Programa principal ~~
+
+ritual main⟅⟆ ✦
+
+    cantico turno <- "X" ☩
+    cantico jugada <- "" ☩
+    calavera movimientos <- 0 ☩
+    latido valida <- muerto ☩
+    latido victoria <- muerto ☩
+
+    invocar⟅"================================"⟆ ☩
+    invocar⟅"           NECROGATO"⟆ ☩
+    invocar⟅"================================"⟆ ☩
+    invocar⟅"Jugador 1: X | Jugador 2: O"⟆ ☩
+
+    persistir⟅movimientos < 9 y victoria == muerto⟆ ✦
+
+        mostrar_tablero⟅⟆ ☩
+
+        invocar⟅"Turno del jugador:", turno⟆ ☩
+        invocar⟅"Seleccione una casilla (1-9):"⟆ ☩
+
+        jugada <- revivir⟅⟆ ☩
+        valida <- vivo ☩
+
+        mana⟅jugada == "1" y c1 == "1"⟆ ✦
+            c1 <- turno ☩
+        ✧
+        sin mana⟅jugada == "2" y c2 == "2"⟆ ✦
+            c2 <- turno ☩
+        ✧
+        sin mana⟅jugada == "3" y c3 == "3"⟆ ✦
+            c3 <- turno ☩
+        ✧
+        sin mana⟅jugada == "4" y c4 == "4"⟆ ✦
+            c4 <- turno ☩
+        ✧
+        sin mana⟅jugada == "5" y c5 == "5"⟆ ✦
+            c5 <- turno ☩
+        ✧
+        sin mana⟅jugada == "6" y c6 == "6"⟆ ✦
+            c6 <- turno ☩
+        ✧
+        sin mana⟅jugada == "7" y c7 == "7"⟆ ✦
+            c7 <- turno ☩
+        ✧
+        sin mana⟅jugada == "8" y c8 == "8"⟆ ✦
+            c8 <- turno ☩
+        ✧
+        sin mana⟅jugada == "9" y c9 == "9"⟆ ✦
+            c9 <- turno ☩
+        ✧
+        sin ✦
+            valida <- muerto ☩
+            invocar⟅"Casilla ocupada o no valida."⟆ ☩
+            invocar⟅"Intentalo nuevamente."⟆ ☩
+        ✧
+
+        mana⟅valida == vivo⟆ ✦
+
+            movimientos <- movimientos ensamblar 1 ☩
+            victoria <- hay_ganador⟅turno⟆ ☩
+
+            mana⟅victoria == muerto⟆ ✦
+
+                mana⟅turno == "X"⟆ ✦
+                    turno <- "O" ☩
+                ✧
+                sin ✦
+                    turno <- "X" ☩
+                ✧
+
+            ✧
+
+        ✧
+
+    ✧
+
+    mostrar_tablero⟅⟆ ☩
+
+    invocar⟅"================================"⟆ ☩
+
+    mana⟅victoria == vivo⟆ ✦
+        invocar⟅"¡GANASTE, jugador", turno, "!"⟆ ☩
+    ✧
+    sin ✦
+        invocar⟅"¡EMPATE! Nadie ha ganado."⟆ ☩
+    ✧
+
+    invocar⟅"================================"⟆ ☩
+
+✧
