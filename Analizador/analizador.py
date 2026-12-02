@@ -183,9 +183,14 @@ class Analizador:
         """
         programa = NodoASA("Programa", "", "")
         while not self.coincide("EOF"):
+            inicio = self.posicion_actual
             elem = self.parsear_elemento()
             if elem:
                 programa.agregar_hijo(elem)
+            if self.posicion_actual == inicio:
+                # Un cierre de bloque suelto detiene la recuperación de una
+                # instrucción, pero aquí estamos en el nivel del programa.
+                self.consumir()
         return programa
 
     def parsear_elemento(self):

@@ -57,14 +57,14 @@ def generar_codigo(asa, tabla, ruta_archivo):
     Retorna:
         str: Ruta del archivo .py generado, o None si no se pudo generar.
     """
+    ruta_python = ruta_salida(ruta_archivo)
     try:
         codigo = GeneradorPython(tabla).generar(asa)
-    except NotImplementedError as error:
-        print(f"Error: no se pudo generar el código. {error}")
+        compile(codigo, ruta_python, "exec")
+        escribir_archivo(ruta_python, codigo)
+    except (NotImplementedError, SyntaxError, OSError) as error:
+        print(f"Error: no se pudo generar '{ruta_python}'. {error}", file=sys.stderr)
         return None
-
-    ruta_python = ruta_salida(ruta_archivo)
-    escribir_archivo(ruta_python, codigo)
     print(f"Código Python generado en '{ruta_python}'.")
     return ruta_python
 
@@ -78,12 +78,12 @@ def procesar_archivo(ruta_archivo):
         ruta_archivo (str): Ruta al archivo con extensión .ns.
 
     Retorna:
-        list: Lista de tokens reconocidos, o None si ocurre un error de lectura.
+        str: Ruta del Python generado, o None si ocurrió un error.
     """
     
     # 1. Validar que la extensión sea .ns
     if not ruta_archivo.endswith(".ns"):
-        print("Error: El archivo no termina en .ns, no es un archivo de Necroscrypt.")
+        print("Error: Se esperaba un archivo de NecroScrypt con extensión .ns.", file=sys.stderr)
         return None
 
     # 2. Leer el contenido del archivo de texto
@@ -91,7 +91,10 @@ def procesar_archivo(ruta_archivo):
         with open(ruta_archivo, "r", encoding="utf-8") as f:
             fuente = f.read()
     except FileNotFoundError:
-        print(f"Error: No se encontro el archivo '{ruta_archivo}'.")
+        print(f"Error: No se encontró el archivo '{ruta_archivo}'.", file=sys.stderr)
+        return None
+    except (OSError, UnicodeError) as error:
+        print(f"Error: No se pudo leer '{ruta_archivo}'. {error}", file=sys.stderr)
         return None
 
     # 3. Fase 1: Análisis Léxico (Explorador / Scanner)
@@ -123,18 +126,20 @@ def procesar_archivo(ruta_archivo):
     # 6. Fases 3 y 4: solo se continúa si el código no tiene errores previos
     if len(explorador.errores) > 0 or len(analizador.errores) > 0:
         print("No se verifica ni se genera código mientras haya errores léxicos o sintácticos.")
-        return tokens
+        return None
 
     verificador = verificar_asa(asa)
-    if len(verificador.errores) == 0:
-        generar_codigo(asa, verificador.tabla, ruta_archivo)
+    if verificador.errores:
+        return None
+    return generar_codigo(asa, verificador.tabla, ruta_archivo)
 
-    return tokens
+
+def main():
+    if len(sys.argv) != 2:
+        print("Uso: python transpilador.py <archivo.ns>", file=sys.stderr)
+        return 2
+    return 0 if procesar_archivo(sys.argv[1]) is not None else 1
 
 
 if __name__ == "__main__":
-    # Comprobar que el usuario proporcione el archivo como argumento en la terminal
-    if len(sys.argv) != 2:
-        print("Uso: python transpilador.py <archivo.ns>")
-    else:
-        procesar_archivo(sys.argv[1])
+    sys.exit(main())

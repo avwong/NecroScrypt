@@ -9,7 +9,7 @@ y que existan en la clase combinada:
     emitir(linea)              # de GeneradorBase
     generar_bloque(bloque)     # de GeneradorBase (sube sangría un nivel)
     visitar(expresion)         # de GeneradorExpresiones
-    nombre_python(nombre)      # de Generador/expresiones.py
+    nombre_simbolo(nodo)       # de GeneradorBase
 
 Formas del ASA producidas por el Analizador:
 
@@ -20,7 +20,7 @@ Formas del ASA producidas por el Analizador:
     BucleConvocar      -> [Tipo, coleccion, Bloque]
 """
 
-from Generador.expresiones import nombre_python
+from Comun import tipos
 
 
 class GeneradorControl:
@@ -34,9 +34,7 @@ class GeneradorControl:
         """
         Condicional -> [Mana, SinMana*, Sin?]
 
-        Se emiten como una cadena if / elif / else en el mismo nivel de
-        sangría. Si solo hay un 'Sin' sin 'Mana' previo, se emite un bloque
-        suelto (raro pero válido).
+        Se emiten como una cadena if / elif / else en el mismo nivel de sangría.
         """
         for rama in nodo.hijos:
             if rama.tipo == "Mana":
@@ -73,8 +71,12 @@ class GeneradorControl:
         convocar Tipo var en coleccion Bloque   ->   for var in coleccion:
                                                          <cuerpo>
         """
-        nombre = nombre_python(nodo.contenido)
-        coleccion = self.visitar(nodo.hijos[1])
+        nombre = self.nombre_simbolo(nodo)
+        tipo, origen, bloque = nodo.hijos
+        coleccion = self.visitar(origen)
         self.emitir(f"for {nombre} in {coleccion}:")
-        self.generar_bloque(nodo.hijos[2])
+        preambulo = ()
+        if tipo.contenido == tipos.ESENCIA and origen.tipo_inferido == tipos.tipo_fosa(tipos.CALAVERA):
+            preambulo = (f"{nombre} = float({nombre})",)
+        self.generar_cuerpo(bloque.hijos, preambulo)
         self.emitir()

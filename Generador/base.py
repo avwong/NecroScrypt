@@ -20,6 +20,7 @@ Convención para los visitantes del generador:
 from contextlib import contextmanager
 
 from Comun.visitante import Visitante
+from Generador.expresiones import nombre_python
 
 ENCABEZADO = "# Código generado por el transpilador de NecroScrypt. No editar a mano."
 
@@ -93,6 +94,16 @@ class GeneradorBase(Visitante):
     def generar_bloque(self, bloque):
         """Escribe las instrucciones de un nodo Bloque como cuerpo sangrado."""
         self.generar_cuerpo(bloque.hijos)
+
+    def nombre_simbolo(self, nodo):
+        """Mantiene separados los símbolos locales y globales del mismo nombre."""
+        nombre = nombre_python(nodo.contenido)
+        simbolo = nodo.simbolo_ref
+        if self.tabla is not None and simbolo is not None:
+            simbolo_global = self.tabla.buscar(simbolo.nombre)
+            if simbolo_global is not None and simbolo_global is not simbolo:
+                return f"_local_{nombre}"
+        return nombre
 
     # ------------------------------------------------------------------
     # Programa

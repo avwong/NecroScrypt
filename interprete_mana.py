@@ -2,6 +2,7 @@
 
 import ast
 import sys
+import traceback
 
 
 MANA_MAXIMO = 100
@@ -29,10 +30,14 @@ class TransformadorMana(ast.NodeTransformer):
         nodo.func = ast.Name(id="_mana_llamar", ctx=ast.Load())
         return nodo
 
-    def visit_BinOp(self, nodo):
+    def registrar_operacion(self, nodo):
         self.generic_visit(nodo)
         llamada = self.crear_llamada("_mana_registrar_operacion", [nodo])
         return ast.copy_location(llamada, nodo)
+
+    visit_BinOp = registrar_operacion
+    visit_Compare = registrar_operacion
+    visit_BoolOp = registrar_operacion
 
     def visit_Assign(self, nodo):
         self.generic_visit(nodo)
@@ -82,13 +87,22 @@ def ejecutar_archivo(ruta):
 
 def main():
     if len(sys.argv) != 2:
-        print("Uso: python mana_runner.py <archivo.py>", file=sys.stderr)
-        return 1
+        print("Uso: python interprete_mana.py <archivo.py>", file=sys.stderr)
+        return 2
 
+    ruta = sys.argv[1]
     try:
-        ejecutar_archivo(sys.argv[1])
-    except (OutOfManaError, OSError, SyntaxError) as error:
-        print(error, file=sys.stderr)
+        ejecutar_archivo(ruta)
+    except (OutOfManaError, OSError, SyntaxError, UnicodeError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+    except (ArithmeticError, EOFError, LookupError, TypeError, ValueError, NameError) as error:
+        lineas = [
+            marco.lineno for marco in traceback.extract_tb(error.__traceback__)
+            if marco.filename == ruta
+        ]
+        ubicacion = f"{ruta}, línea {lineas[-1]}" if lineas else ruta
+        print(f"{ubicacion}: {type(error).__name__}: {error}", file=sys.stderr)
         return 1
     return 0
 

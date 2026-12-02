@@ -19,10 +19,10 @@ arma los bloques.
 import keyword
 
 from Comun import tipos
+from Comun.rituales import es_revivir
 from Comun.visitante import Visitante
 
-# Nombres que una variable no puede tener en el Python generado: palabras
-# reservadas y funciones que el propio código generado necesita.
+# Palabras reservadas y nombres incorporados que usa el Python generado.
 NOMBRES_PROTEGIDOS = set(keyword.kwlist) | {
     "print", "input", "str", "int", "float", "bool", "range", "len", "list",
 }
@@ -31,11 +31,11 @@ NOMBRES_PROTEGIDOS = set(keyword.kwlist) | {
 def nombre_python(nombre):
     """
     Convierte un identificador de NecroScrypt en uno seguro para Python
-    (class -> class_, print -> print_). Todas las partes del generador deben
-    usarlo para que una misma variable se traduzca siempre igual.
+    (class -> _ns_class, print -> _ns_print). Un identificador de origen
+    empieza con una letra, así que no puede ocupar el prefijo _ns_.
     """
     if nombre in NOMBRES_PROTEGIDOS:
-        return nombre + "_"
+        return "_ns_" + nombre
     return nombre
 
 
@@ -74,8 +74,7 @@ class GeneradorExpresiones(Visitante):
     # ------------------------------------------------------------------
 
     def visitar_Entero(self, nodo):
-        # int() elimina ceros a la izquierda (007), que Python no acepta
-        return str(int(nodo.contenido))
+        return nodo.contenido.lstrip("0") or "0"
 
     def visitar_Decimal(self, nodo):
         return nodo.contenido
@@ -100,7 +99,7 @@ class GeneradorExpresiones(Visitante):
         return "[" + ", ".join(elementos) + "]"
 
     def visitar_Identificador(self, nodo):
-        return nombre_python(nodo.contenido)
+        return self.nombre_simbolo(nodo)
 
     # ------------------------------------------------------------------
     # Operaciones
@@ -135,14 +134,6 @@ class GeneradorExpresiones(Visitante):
     # Conversiones de tipo
     # ------------------------------------------------------------------
     
-    def es_revivir(self, nodo):
-        """True si el nodo es una llamada al ritual incorporado 'revivir'."""
-        return (
-            nodo is not None
-            and nodo.tipo == "LlamadaRitual"
-            and nodo.contenido == "revivir"
-        )
-        
     @staticmethod
     def _cast_input(codigo, tipo_destino):
         """Castea el resultado de revivir (input(), que es str) al tipo destino."""
@@ -151,7 +142,7 @@ class GeneradorExpresiones(Visitante):
         if tipo_destino == tipos.ESENCIA:
             return f"float({codigo})"
         if tipo_destino == tipos.LATIDO:
-            return f"bool({codigo})"
+            return f'{{"vivo": True, "muerto": False}}[{codigo}]'
         return codigo
 
     def convertir_a(self, nodo, tipo_destino, codigo=None):
@@ -159,12 +150,12 @@ class GeneradorExpresiones(Visitante):
         Genera el código de una expresión y aplica la conversión necesaria
         para guardarla en 'tipo_destino':
 
-        - revivir (input()) se castea con int() / float() / bool() según destino.
+        - revivir (input()) se convierte al tipo del destino.
         - una calavera guardada en una esencia se convierte con float().
         """
         if codigo is None:
             codigo = self.visitar(nodo)
-        if self.es_revivir(nodo):
+        if es_revivir(nodo):
             return self._cast_input(codigo, tipo_destino)
         if tipo_destino == tipos.ESENCIA and nodo.tipo_inferido == tipos.CALAVERA:
             return f"float({codigo})"
@@ -181,4 +172,4 @@ class GeneradorExpresiones(Visitante):
         aplicar la conversión necesaria (por ejemplo, float() en esencias).
         """
         valor = self.convertir_a(nodo.hijos[0], nodo.tipo_inferido)
-        return f"{nombre_python(nodo.contenido)} = {valor}"
+        return f"{self.nombre_simbolo(nodo)} = {valor}"

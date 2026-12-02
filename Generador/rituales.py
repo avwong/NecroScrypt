@@ -15,7 +15,6 @@ Requiere que el verificador haya decorado el ASA (simbolo_ref y tipo_inferido).
 
 from Comun.rituales import es_incorporado, separar_ritual
 from Comun.simbolos import RITUAL
-from Generador.expresiones import nombre_python
 
 
 class GeneradorRituales:
@@ -32,8 +31,8 @@ class GeneradorRituales:
         asignación dentro de una función crearía una variable local nueva.
         """
         parametros, tipo_retorno, bloque = separar_ritual(nodo)
-        nombres = ", ".join(nombre_python(parametro.contenido) for parametro in parametros)
-        self.emitir(f"def {nombre_python(nodo.contenido)}({nombres}):")
+        nombres = ", ".join(self.nombre_simbolo(parametro) for parametro in parametros)
+        self.emitir(f"def {self.nombre_simbolo(nodo)}({nombres}):")
 
         instrucciones = bloque.hijos if bloque is not None else []
         globales = self.globales_asignadas(bloque)
@@ -65,7 +64,7 @@ class GeneradorRituales:
             nodo = pendientes.pop(0)
             simbolo = nodo.simbolo_ref
             if nodo.tipo == "Asignacion" and simbolo is not None and self.tabla.es_global(simbolo):
-                nombre = nombre_python(nodo.contenido)
+                nombre = self.nombre_simbolo(nodo)
                 if nombre not in nombres:
                     nombres.append(nombre)
             pendientes = list(nodo.hijos) + pendientes
@@ -113,7 +112,7 @@ class GeneradorRituales:
         for posicion, argumento in enumerate(argumentos):
             destino = tipos_parametros[posicion] if posicion < len(tipos_parametros) else None
             codigos.append(self.convertir_a(argumento, destino))
-        return f"{nombre_python(nodo.contenido)}({', '.join(codigos)})"
+        return f"{self.nombre_simbolo(nodo)}({', '.join(codigos)})"
 
     def generar_incorporada(self, nodo, argumentos):
         """

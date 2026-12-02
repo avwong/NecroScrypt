@@ -11,7 +11,6 @@ en Generador/generador.py.
 """
 
 from Comun import tipos
-from Generador.expresiones import nombre_python
 
 # Valor que toma una variable cuando la declaración no trae valor inicial
 VALORES_POR_DEFECTO = {
@@ -53,4 +52,4 @@ class GeneradorDeclaraciones:
             valor = self.convertir_a(nodo.hijos[1], tipo_declarado)
         else:
             valor = valor_por_defecto(tipo_declarado)
-        return f"{nombre_python(nodo.contenido)} = {valor}"
+        return f"{self.nombre_simbolo(nodo)} = {valor}"

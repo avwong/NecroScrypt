@@ -20,6 +20,7 @@ La tabla solo necesita el método buscar(nombre) (ver Comun/simbolos.py).
 
 from Comun import tipos
 from Comun.errores import ErrorSemantico
+from Comun.rituales import es_revivir
 from Comun.simbolos import RITUAL
 from Comun.visitante import Visitante
 
@@ -80,6 +81,12 @@ class InferenciaTipos(Visitante):
         """Guarda el tipo en el nodo y lo retorna."""
         nodo.tipo_inferido = tipo
         return tipo
+
+    @staticmethod
+    def valor_compatible(destino, origen, valor):
+        if es_revivir(valor) and destino in (tipos.CALAVERA, tipos.ESENCIA, tipos.LATIDO):
+            return True
+        return tipos.es_compatible(destino, origen)
 
     # ------------------------------------------------------------------
     # Literales
@@ -156,7 +163,7 @@ class InferenciaTipos(Visitante):
         simbolo = self.tabla.buscar(nodo.contenido)
         if simbolo is not None and simbolo.categoria == RITUAL:
             for arg, tipo_param, tipo_arg in zip(argumentos, simbolo.parametros, tipos_argumentos):
-                if not tipos.es_compatible(tipo_param, tipo_arg):
+                if not self.valor_compatible(tipo_param, tipo_arg, arg):
                     self.reportar(
                         arg,
                         f"El ritual '{nodo.contenido}' espera un argumento de tipo "
@@ -225,7 +232,7 @@ class InferenciaTipos(Visitante):
         tipo_declarado = nodo.hijos[0].contenido if nodo.hijos else tipos.DESCONOCIDO
         if len(nodo.hijos) > 1:
             tipo_valor = self.inferir(nodo.hijos[1])
-            if not tipos.es_compatible(tipo_declarado, tipo_valor):
+            if not self.valor_compatible(tipo_declarado, tipo_valor, nodo.hijos[1]):
                 self.reportar(
                     nodo.hijos[1],
                     f"No se puede inicializar '{nodo.contenido}' de tipo {tipo_declarado} "
@@ -253,7 +260,7 @@ class InferenciaTipos(Visitante):
             return self.decorar(nodo, tipos.DESCONOCIDO)
 
         tipo_destino = simbolo.tipo or tipos.DESCONOCIDO
-        if not tipos.es_compatible(tipo_destino, tipo_valor):
+        if nodo.hijos and not self.valor_compatible(tipo_destino, tipo_valor, nodo.hijos[0]):
             self.reportar(
                 nodo,
                 f"No se puede asignar un valor de tipo {tipo_valor} a "
@@ -284,7 +291,7 @@ class InferenciaTipos(Visitante):
             )
         elif tipo_retorno is not None and not tiene_valor:
             self.reportar(nodo, f"El ritual debe sacrificar un valor de tipo {tipo_retorno}")
-        elif tipo_retorno is not None and not tipos.es_compatible(tipo_retorno, tipo_valor):
+        elif tipo_retorno is not None and not self.valor_compatible(tipo_retorno, tipo_valor, nodo.hijos[0]):
             self.reportar(
                 nodo,
                 f"El ritual debe sacrificar un valor de tipo {tipo_retorno}, pero sacrifica {tipo_valor}",

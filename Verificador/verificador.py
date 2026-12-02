@@ -139,9 +139,25 @@ class Verificador(Visitante):
         self.tipos_retorno.append(tipo_retorno)
         if bloque is not None:
             self.visitar_instrucciones(bloque)
+            if tipo_retorno not in (None, tipos.CENIZA) and not self.bloque_termina(bloque):
+                self.tabla.reportar(nodo, f"El ritual '{nodo.contenido}' puede terminar sin sacrificar {tipo_retorno}")
         self.tipos_retorno.pop()
 
         self.tabla.salir_ambito()
+
+    def bloque_termina(self, bloque):
+        """Indica si el flujo se interrumpe antes de alcanzar el final del bloque."""
+        for instruccion in bloque.hijos:
+            if instruccion.tipo == "Sacrificio":
+                return True
+            if instruccion.tipo == "Condicional" and instruccion.hijos[-1].tipo == "Sin":
+                if all(self.bloque_termina(rama.hijos[-1]) for rama in instruccion.hijos):
+                    return True
+            if instruccion.tipo == "BuclePersistir":
+                condicion = instruccion.hijos[0]
+                if condicion.tipo == "Booleano" and condicion.contenido == "vivo":
+                    return True
+        return False
 
     def visitar_Bloque(self, nodo):
         """Un bloque ✦ ✧ interno abre un ámbito propio."""
@@ -194,6 +210,7 @@ class Verificador(Visitante):
             return
 
         self.inferencia.verificar_sacrificio(nodo, self.tipos_retorno[-1])
+
     def visitar_BucleConvocar(self, nodo):
         """
         convocar Tipo variable en coleccion ✦ ... ✧
@@ -201,17 +218,25 @@ class Verificador(Visitante):
         La colección se evalúa fuera del bucle; la variable del bucle y el
         cuerpo comparten un ámbito propio.
         """
-        tipo = nodo.hijos[0]
-        coleccion = nodo.hijos[1] if len(nodo.hijos) > 1 else None
-        bloque = nodo.hijos[-1] if nodo.hijos[-1].tipo == "Bloque" else None
+        tipo, coleccion, bloque = nodo.hijos
+        tipo_coleccion = self.verificar_expresion(coleccion)
+        if tipos.es_fosa(tipo_coleccion) and tipo_coleccion != tipos.FOSA_VACIA:
+            tipo_elemento = tipo_coleccion.split(" ", 1)[1]
+        else:
+            tipo_elemento = tipo_coleccion
 
-        if coleccion is not None and coleccion is not bloque:
-            self.verificar_expresion(coleccion)
+        if tipo_coleccion not in (tipos.CANTICO, tipos.DESCONOCIDO) and not tipos.es_fosa(tipo_coleccion):
+            self.tabla.reportar(
+                coleccion, f"'convocar' requiere una fosa o un cantico, pero recibió {tipo_coleccion}"
+            )
+        elif tipo_coleccion != tipos.FOSA_VACIA and not tipos.es_compatible(tipo.contenido, tipo_elemento):
+            self.tabla.reportar(
+                nodo, f"'convocar' recorre elementos de tipo {tipo_elemento}, pero '{nodo.contenido}' es {tipo.contenido}"
+            )
 
         self.tabla.entrar_ambito(f"convocar {nodo.contenido}")
         nodo.simbolo_ref = self.tabla.declarar(nodo, tipo.contenido)
-        if bloque is not None:
-            self.visitar_instrucciones(bloque)
+        self.visitar_instrucciones(bloque)
         self.tabla.salir_ambito()
         
     # ------------------------------------------------------------------

@@ -12,7 +12,6 @@ No calcula tipos: eso lo hace la inferencia de tipos una vez resueltos los
 nombres.
 """
 
-from Comun.rituales import es_incorporado
 from Comun.simbolos import RITUAL
 from Comun.visitante import Visitante
 
@@ -41,12 +40,15 @@ class ResolutorNombres(Visitante):
         simbolo = self.tabla.resolver(nodo, es_llamada=True)
         self.validar_cantidad_argumentos(nodo, simbolo)
 
+    def visitar_Tipo(self, nodo):
+        self.tabla.reportar(nodo, "Un tipo por sí solo no es un valor para pasar como argumento")
+
     def validar_cantidad_argumentos(self, nodo, simbolo):
         """
         Compara los argumentos recibidos con los parámetros del ritual.
-        Los rituales incorporados (invocar, revivir) aceptan cualquier cantidad.
+        El ritual incorporado 'invocar' acepta una cantidad variable.
         """
-        if simbolo is None or simbolo.categoria != RITUAL or es_incorporado(simbolo):
+        if simbolo is None or simbolo.categoria != RITUAL or simbolo.nombre == "invocar":
             return
 
         argumentos = nodo.hijos[0].hijos if nodo.hijos else []

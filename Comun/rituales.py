@@ -17,12 +17,16 @@ from Comun import tipos
 from Comun.simbolos import RITUAL, Simbolo
 
 # Rituales que el lenguaje ofrece sin que el programador los declare.
-# Se identifican porque su símbolo no tiene nodo de declaración (nodo=None)
-# y no se les valida la cantidad ni el tipo de los argumentos.
+# Sus símbolos no tienen nodo de declaración (nodo=None).
 INCORPORADOS = {
     "invocar": Simbolo("invocar", tipos.CENIZA, RITUAL, [], tipos.CENIZA, None),
-    "revivir": Simbolo("revivir", tipos.DESCONOCIDO, RITUAL, [], tipos.DESCONOCIDO, None),
+    "revivir": Simbolo("revivir", tipos.CANTICO, RITUAL, [], tipos.CANTICO, None),
 }
+
+
+def es_revivir(nodo):
+    """Identifica una lectura que puede convertirse al tipo de su destino."""
+    return nodo.tipo == "LlamadaRitual" and nodo.contenido == "revivir"
 
 
 def es_incorporado(simbolo):
